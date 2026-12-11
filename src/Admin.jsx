@@ -47,7 +47,7 @@ function Calendar({ month, chooseMonth, day, chooseDay, entries }) {
 
   return (
     <section className="admin-card" aria-label="Payment calendar">
-      <div className="admin-calendar-header">
+      <p className="admin-kicker">YOUR CALENDAR</p><div className="admin-calendar-header">
         <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">‹</button>
         <h2 aria-live="polite">{monthFormat.format(month)}</h2>
         <button type="button" onClick={() => changeMonth(1)} aria-label="Next month">›</button>
@@ -195,7 +195,7 @@ export default function Admin() {
     if (error) setAuthError('Couldn’t sign out. Try again.');
   }
 
-  if (!supabase) return <main className="admin-shell"><h1>Payment admin</h1><p>Admin sign-in is unavailable.</p></main>;
+  if (!supabase) return <main className="admin-shell"><h1>Admin portal</h1><p>Admin sign-in is unavailable.</p></main>;
 
   const visible = (entries ?? []).filter(entry =>
     (pendingOnly ? entry.status === 'pending' : true)
@@ -204,15 +204,16 @@ export default function Admin() {
   visible.sort((a, b) => entryDay(b).localeCompare(entryDay(a)) || b.created_at.localeCompare(a.created_at));
 
   return (
-    <main className="admin-shell">
+    <main className={`admin-shell ${session === null ? 'admin-shell-login' : ''}`}>
+      <div className="admin-brand"><span aria-hidden="true">✥</span> Archangel Michael</div>
       <div className="admin-top">
-        <h1>Payment admin</h1>
+        <div><p className="admin-kicker">YOUR PRIVATE SPACE</p><h1>Admin portal</h1><p className="admin-subtitle">A clear view of your protection requests.</p></div>
         {session && <button type="button" onClick={signOut}>Sign out</button>}
       </div>
       {authError && <p className="form-error" role="alert">{authError}</p>}
       {session === undefined && <p role="status">Checking sign-in…</p>}
       {session === null && (
-        <form className="admin-card admin-login" onSubmit={signIn}>
+        <form className="admin-card admin-login" onSubmit={signIn}><div className="login-emblem" aria-hidden="true">✧</div><h2>Welcome back</h2><p>Sign in to manage your requests.</p>
           <label>Email<input type="email" name="email" autoComplete="username" required /></label>
           <label>Password<input type="password" name="password" autoComplete="current-password" required /></label>
           <button type="submit" disabled={signingIn}>{signingIn ? 'Signing in…' : 'Sign in'}</button>
@@ -220,12 +221,12 @@ export default function Admin() {
       )}
       {session && loadError && <p role="alert">{loadError} <button type="button" onClick={refresh}>Retry</button></p>}
       {session && !loadError && !entries && access !== 'denied' && <p role="status">Loading requests…</p>}
-      {session && access === 'denied' && <p>This account doesn’t have payment admin access.</p>}
+      {session && access === 'denied' && <p>This account doesn’t have admin portal access.</p>}
       {session && entries && (
         <div className="admin-layout">
           <Calendar month={month} chooseMonth={setMonth} day={day} chooseDay={setDay} entries={entries} />
           <section className="admin-card" aria-label="Payment requests">
-            <div className="admin-list-header">
+            <p className="admin-kicker">PROTECTION REQUESTS</p><div className="admin-list-header">
               <h2>{day ? dateFormat.format(new Date(`${day}T12:00:00`)) : pendingOnly ? 'Pending requests' : 'Requests this month'}</h2>
               <button type="button" onClick={refresh}>Refresh</button>
             </div>

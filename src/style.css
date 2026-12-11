@@ -278,3 +278,42 @@ h1 em,h2 em {color:var(--cream);font-weight:400;}
 .approval-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-top: 10px; }
 .approval-form label { margin: 0; }
 @media (max-width: 700px) { .admin-layout { grid-template-columns: 1fr; } }
+/* Admin portal */
+.admin-shell { color: #352c40; background: radial-gradient(ellipse at 90% 0%, #ede2ed 0, transparent 37%), #f7f4f2; padding: 0 clamp(20px, 5vw, 72px) 60px; }
+.admin-brand { display: flex; gap: 10px; align-items: center; height: 78px; border-bottom: 1px solid #e6dde0; font: 20px var(--serif); color: #4b3a4f; }
+.admin-brand span { color: #b68a58; font-size: 24px; }
+.admin-top { max-width: 1440px; margin: 42px auto 30px; }
+.admin-top h1 { font-size: clamp(40px, 5vw, 58px); letter-spacing: -.04em; }
+.admin-kicker { color: #8c6d59; font-size: 11px; font-weight: 700; letter-spacing: .14em; margin: 0 0 10px; }
+.admin-subtitle { margin-top: 10px; color: #716775; line-height: 1.5; }
+.admin-layout { max-width: 1440px; margin: auto; gap: 20px; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); }
+.admin-card { padding: clamp(20px, 2.5vw, 30px); border: 1px solid #e9e0dc; border-radius: 16px; background: #fffdfb; box-shadow: 0 12px 40px #4531480a; }
+.admin-shell button { border-color: #ded2d1; background: #fffdfb; transition: background 160ms ease, border-color 160ms ease; }
+.admin-shell button:hover { background: #f5efed; border-color: #bfaeb4; }
+.admin-calendar-header h2, .admin-list-header h2 { font-size: 25px; }
+.admin-calendar-header button { width: 40px; padding: 0; font-size: 24px; line-height: 1; }
+.calendar-grid { gap: 6px; margin-top: 20px; }
+.calendar-weekday { color: #887e87; font-weight: 600; padding: 8px 0; }
+.calendar-grid button { border: 1px solid transparent; border-radius: 10px; background: #faf8f7; min-height: 46px; }
+.calendar-grid button[aria-current='date'] { border-color: #af8d72; }
+.calendar-grid button[aria-pressed='true'], .calendar-grid button[aria-pressed='true']:hover { background: #584360; color: white; }
+.calendar-count { color: #a87951; font-weight: 700; }
+.calendar-grid button[aria-pressed='true'] .calendar-count { color: #ffe5b4; }
+.admin-caption { color: #786e78; }
+.admin-filter { margin: 18px 0; color: #625564; font-size: 14px; }
+.admin-filter input { accent-color: #654c6d; width: 17px; height: 17px; }
+.admin-request { padding: 20px 0; border-color: #eee7e3; }
+.admin-request h3 { font: 24px var(--serif); }
+.admin-email { color: #786e78; margin: 3px 0 10px; }
+.admin-status { background: #fbefd8; color: #765329; }
+.approval-form { margin-top: 16px; }
+.approval-form button, .admin-login button { background: #5c4762; border-color: #5c4762; color: #fff; }
+.approval-form button:hover, .admin-login button:hover { background: #493950; border-color: #493950; }
+.admin-shell-login .admin-top { max-width: 440px; margin: 48px auto 24px; text-align: center; justify-content: center; }
+.admin-login { max-width: 440px; margin: auto; padding: 32px; }
+.login-emblem { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 20px; border-radius: 50%; color: #a37650; background: #faf0df; font-size: 25px; }
+.admin-login h2 { font-size: 30px; }
+.admin-login > p { color: #786e78; margin: 8px 0 25px; }
+.admin-login label { color: #554757; margin-bottom: 18px; }
+.admin-login button { width: 100%; min-height: 48px; margin-top: 4px; }
+@media (max-width: 700px) { .admin-layout { grid-template-columns: 1fr; } .admin-brand { height: 68px; } .admin-top { margin: 30px auto 24px; } .admin-login { padding: 24px; } }
