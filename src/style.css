@@ -16,22 +16,102 @@ button:focus-visible,input:focus-visible,select:focus-visible { outline: 2px sol
 .sky,.sky-color,.perspective,.approach,.architecture,.stars,.horizon { position: absolute; inset: 0; pointer-events:none; }
 .sky { position:fixed; z-index:-1; overflow:hidden; background: #57415e url('/sanctuary-sky.jpg') center / cover; }
 .sky::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 45%,#28162b6b 0%,#24162f42 32%,transparent 64%); }
-.sky-color { background:linear-gradient(160deg,#4865a7 0%,transparent 44%,#d99576 90%); transition:opacity 1.8s ease; }
-.horizon { background:conic-gradient(from 142deg at 50% 0%,transparent,#fff3cc15 7deg,transparent 13deg,#fff4d312 28deg,transparent 41deg,#fff8db20 62deg,transparent 74deg); }
-.perspective { perspective: 1100px; perspective-origin:50% 66%; }
-.approach,.architecture { transform-style:preserve-3d; }
-.approach { transition:transform 1.8s cubic-bezier(.22,.7,.2,1); }
-.architecture { animation: sky-drift 22s ease-in-out infinite alternate; }
-.gold-arch { position:absolute; top:13%; bottom:12%; width:min(73vw,770px); left:0;right:0;margin:auto;
+.cloud-sky, .cloud-bank {
+  position: absolute;
+  inset: -5%;
+  background: url('/sanctuary-sky.jpg') center / cover;
+  animation: cloud-drift 36s ease-in-out infinite alternate;
+}
+.cloud-bank {
+  inset: 58% -8% -7%;
+  background-position: center bottom;
+  mask-image: linear-gradient(transparent 15%, #0008);
+  opacity: .54;
+  animation: near-cloud-drift 24s ease-in-out infinite alternate;
+}
+.sky-color { background: linear-gradient(180deg, #2d234654, transparent 65%, #5f3c5360); }
+.horizon {
+  background: conic-gradient(from 161deg at 68% -8%, transparent, #fff0be28 5deg, transparent 9deg 15deg, #ffe4a330 19deg, transparent 26deg);
+  transform-origin: 68% 0;
+  animation: ray-sway 17s ease-in-out infinite alternate;
+}
+.perspective { perspective: 1100px; perspective-origin: 50% 73%; }
+.approach, .architecture { transform-style: preserve-3d; }
+.approach { transform: translateZ(var(--depth)); transition: transform 1.15s cubic-bezier(.22,.7,.2,1); }
+.gate-light {
+  position: absolute;
+  inset: 36% 12% 8%;
+  background: radial-gradient(ellipse at 50% 66%, #fff9d7 0%, #ffe5a2bd 4%, #ffd49059 16%, transparent 53%);
+  opacity: var(--radiance);
+  transition: opacity 900ms ease;
+  transform: translateZ(-300px);
+}
+.gate-wing {
+  position: absolute;
+  inset: 33% auto 0 0;
+  width: 12%;
+  border: 1px solid #f9d49eaa;
+  border-radius: 0 95% 0 0 / 0 14% 0 0;
+  background: repeating-linear-gradient(90deg, transparent 0 17%, #e4bd85a6 18%, #fff1bfba 20%, transparent 21% 23%);
+  box-shadow: 0 0 15px #fcdba329;
+  transform: rotateY(22deg);
+  transform-origin: left;
+}
+.gate-right { left: auto; right: 0; transform: scaleX(-1) rotateY(22deg); transform-origin: center; }
+.gold-arch { position:absolute; top:13%; bottom:26%; width:min(73vw,770px); left:0;right:0;margin:auto;
   border-radius:50% 50% 0 0 / 51% 51% 0 0; border:3px solid #ffe9af99; border-bottom:none;
   box-shadow: 0 -1px 1px 3px #8d603f8a,0 -2px 1px 5px #e4bc848f,0 -3px 0 7px #a27a6160,inset 0 1px 1px 3px #a4785d82,inset 0 3px 1px 5px #ffe4a76b,0 -8px 28px #fdd39d29;
   background:linear-gradient(90deg,#ffd5911f,transparent 9% 91%,#ffd5911f); }
 .keystone { position:absolute;left:50%;top:-10px;width:13px;height:19px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(120deg,#fff0b9,#be9264);box-shadow:0 0 10px #ffe1b280; }
-.steps { position:absolute;bottom:0;height:14%;left:50%;width:min(98vw,1200px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;mask-image:linear-gradient(transparent,#000 30%,#000 85%,transparent); }
-.steps i { background:linear-gradient(#ffe7c1b0,#a4746d4d);box-shadow:0 4px 12px #5c415d40; }
-.stars i { position:absolute;width:2px;height:2px;background:#fff2c7;border-radius:50%;box-shadow:0 0 6px #ffe8c1;animation:mote 12s ease-in-out infinite alternate; }
-@keyframes sky-drift { from { transform:rotateY(-2deg) translateZ(0); } to { transform:rotateY(2deg) translateZ(42px); } }
-@keyframes mote { from {opacity:.18; transform:translateY(0);} to {opacity:.84;transform:translateY(-18px);} }
+.steps {
+  position: absolute;
+  top: 74%; bottom: -9%; left: 50%;
+  width: min(115vw, 1250px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  mask-image: linear-gradient(transparent, black 7% 93%, transparent);
+}
+.steps i {
+  border-top: 1px solid #fff0c9c9;
+  background: linear-gradient(#ffedbeaa, #e2b27c77 38%, #97798873 45%, #4932474d);
+  box-shadow: 0 -2px 9px #ffde9a5c;
+}
+.stars i {
+  position: absolute; width: 2px; height: 2px;
+  background: #fff2c7; border-radius: 50%; box-shadow: 0 0 7px #ffe8c1;
+  animation: mote 9s ease-in-out infinite alternate;
+}
+.stars i:nth-child(5n)::after {
+  content: ''; position: absolute; inset: -4px;
+  background: #fff0be;
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+}
+.passage-light {
+  position: fixed; z-index: 4; inset: 0; pointer-events: none;
+  overflow: hidden;
+}
+.passage-light::before {
+  content: ''; position: absolute;
+  width: 240vmax; height: 240vmax; left: 50%; top: 73%;
+  background: radial-gradient(circle, #fff5ca 0 30%, #ffe4a8 43%, #ffd99088 55%, transparent 70%);
+  animation: cross-threshold 1100ms cubic-bezier(.55,.04,.48,1) both;
+}
+.passage-light.has-arrived { animation: unveil 850ms ease-in-out both; }
+@keyframes cross-threshold {
+  from { transform: translate(-50%, -50%) scale(.012); opacity: .1; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes unveil { to { opacity: 0; visibility: hidden; } }
+@keyframes cloud-drift { from { transform: translateX(-1.6%); } to { transform: translate(2.5%, 1.5%); } }
+@keyframes near-cloud-drift { from { transform: translateX(4%); } to { transform: translate(-4%, -3%); } }
+@keyframes ray-sway { from { transform: rotate(-5deg); opacity: .6; } to { transform: rotate(4deg); opacity: 1; } }
+@keyframes mote { from { opacity: .16; transform: translate(0, 8px); } to { opacity: .94; transform: translate(9px, -18px); } }
+@media (prefers-reduced-motion: reduce) {
+  .passage-light { display: none; }
+  .approach { transform: none; }
+}
 header { height:76px;display:flex;align-items:center;justify-content:center; }
 .brand,.back,.restart { border:0;color:inherit;background:transparent;min-height:44px; }
 .brand { display:flex;gap:10px;align-items:center;font:21px var(--serif); }
@@ -71,12 +151,12 @@ h1 em,h2 em {color:var(--cream);font-weight:400;}
 .date-wrap label {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;} .day-next {display:block;margin:20px auto 0;width:50px;padding:0;font-size:22px;}
 .error {margin-top:12px;color:#fff2c9;}
 @media (hover:hover) and (pointer:fine) {.option:hover {background:#ffefd51c;} .primary:hover,.day-next:hover {background:#fff5db;} }
-@media(max-width:600px){.gold-arch{width:91vw;top:17%;bottom:12%;}.journey{padding-top:72px;} .hero h1{font-size:clamp(63px,16vw,88px);} .intro{max-width:280px;} }
+@media(max-width:600px){.gold-arch{width:91vw;top:17%;bottom:26%;}.journey{padding-top:72px;} .hero h1{font-size:clamp(63px,16vw,88px);} .intro{max-width:280px;} }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;} .experience.is-leaving{transform:none;}}
 /* Keep the reading surface calm and legible over the animated sanctuary. */
-.sky-result .perspective,
-.sky-result .stars { opacity: .16; transition: opacity 600ms ease; }
-.sky-result::after { background: linear-gradient(180deg, #241b37ad, #3a293fa6); }
+.sky-result .perspective { opacity: .16; transition: opacity 600ms ease; }
+.sky-result::after { background: radial-gradient(ellipse at 50% 30%, #2a1c36a8, #49354e66 75%); }
+.sky-result .horizon { background: conic-gradient(from 165deg at 80% -8%, transparent, #ffeab650 8deg, transparent 15deg 20deg, #ffdba136 25deg, transparent 34deg); }
 .result {
   --ink: #302535;
   --paper: #fff7ec;

@@ -36,14 +36,30 @@ function App() {
  const [birthStage,setBirthStage]=useState(0); const birthTimer=useRef(null); const [birthParts,setBirthParts]=useState({year:'',month:'',day:''}); const [screen,setScreen]=useState(-1); const [answers,setAnswers]=useState({}); const [note,setNote]=useState(''); const [error,setError]=useState(false); const [leaving,setLeaving]=useState(false); const timer=useRef(null); const heading=useRef(null);
  useEffect(()=>()=>{clearTimeout(timer.current);clearTimeout(birthTimer.current)},[]);
  useEffect(()=>{ if(screen>=0) heading.current?.focus({preventScroll:true}); else {setAnswers({});setNote('');setBirthStage(0);setBirthParts({year:'',month:'',day:''})} },[screen,birthStage]);
- const go=(n,stage=birthStage)=>{if(leaving)return;clearTimeout(birthTimer.current); setError(false); setLeaving(true); const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; timer.current=setTimeout(()=>{setBirthStage(stage);setScreen(n);setLeaving(false);window.scrollTo(0,0)},reduced?0:320)};
+ const [enteringLight, setEnteringLight] = useState(false);
+ const go = (n, stage = birthStage) => {
+   if (leaving) return;
+   clearTimeout(birthTimer.current);
+   setError(false);
+   setLeaving(true);
+   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const crossing = n === questions.length && !reduced;
+   setEnteringLight(crossing);
+   timer.current = setTimeout(() => {
+     setBirthStage(stage);
+     setScreen(n);
+     setLeaving(false);
+     setEnteringLight(false);
+     window.scrollTo(0, 0);
+   }, reduced ? 0 : crossing ? 1100 : 320);
+ };
  const reset=()=>go(-1);
  const next=()=>{if(!answers[questions[screen].key]){setError(true);return} if(screen===0 && (answers.birth > new Date().toLocaleDateString('en-CA') || answers.birth < '1900-01-01')){setError(true);return} go(screen+1)};
  const autoBirth=(part,value)=>{clearTimeout(birthTimer.current); const updated={...birthParts,[part]:value};setBirthParts(updated);setError(false);const now=new Date();if(part==='year' && /^\d{4}$/.test(value) && +value>=1900 && +value<=now.getFullYear())birthTimer.current=setTimeout(()=>go(0,1),500);if(part==='month' && value)birthTimer.current=setTimeout(()=>go(0,2),350);};
  const birthNext=()=>{const {year,month,day}=birthParts; const now=new Date(); if(birthStage===0){if(!/^\d{4}$/.test(year)||+year<1900||+year>now.getFullYear()){setError(true);return}setError(false);go(0,1);return} if(birthStage===1){if(!month){setError(true);return}setError(false);go(0,2);return} const date=new Date(+year,+month-1,+day); if(!day||date.getFullYear()!==+year||date.getMonth()!==+month-1||date.getDate()!==+day||date>now){setError(true);return} setAnswers({...answers,birth:`${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`});go(1)};
  const select=(key,value)=>{if(leaving)return;setAnswers({...answers,[key]:value});setError(false);if(key!=='birth')go(screen+1)};
  const q=questions[screen]; const sign=screen===5 ? getSign(answers.birth) : null;
- return <div className="app"><Sanctuary step={screen} /><header><Brand onClick={reset}/></header><div inert={leaving ? '' : undefined} aria-busy={leaving} className={`experience ${leaving ? 'is-leaving' : ''}`}>
+ return <div className="app"><Sanctuary step={screen} birthStage={birthStage} enteringLight={enteringLight} /><header><Brand onClick={reset}/></header><div inert={leaving ? '' : undefined} aria-busy={leaving} className={`experience ${leaving ? 'is-leaving' : ''}`}>
  {screen===-1 ? <main className="hero"><div className="hero-aura" aria-hidden="true"/><div className="hero-copy"><h1>Protection of<br/><em>Archangel</em></h1><p className="intro">Bring what’s on your heart. Take a moment with God.</p><button className="primary" onClick={()=>go(0)}>Begin your journey <span>→</span></button></div></main> : screen<5 ? <main className="journey"><div className="journey-top"><button className="back" onClick={()=>{if(screen===0 && birthStage>0){clearTimeout(birthTimer.current);setError(false);go(0,birthStage-1)}else go(screen-1)}}>← <span>Go back</span></button><div className="step-label">{screen+1} <span>of</span> 5</div></div><div className="progress" aria-label={`Question ${screen+1} of 5`}><div style={{width:`${(screen+1)*20}%`}}/></div><section className="question"><div className="question-glow" aria-hidden="true"/><h1 ref={heading} tabIndex="-1">{screen===0 ? ["What year were you born?","What month were you born?","And what day?"][birthStage] : q.title}</h1>{q.type==='date' ? <div className="date-wrap">{birthStage===0 ? <><label htmlFor="birth-year">Year of birth</label><input id="birth-year" type="number" inputMode="numeric" placeholder="e.g. 1975" min="1900" max={new Date().getFullYear()} value={birthParts.year} onChange={e=>autoBirth('year',e.target.value)} onKeyDown={e=>{if(e.key==='Enter')birthNext()}} /></> : birthStage===1 ? <><label htmlFor="birth-month">Month of birth</label><select id="birth-month" value={birthParts.month} onChange={e=>autoBirth('month',e.target.value)}><option value="">Choose your month</option>{Array.from({length:12},(_,i)=><option key={i} value={String(i+1)}>{new Date(2000,i,1).toLocaleString('en',{month:'long'})}</option>)}</select></> : <><label htmlFor="birth-day">Day of birth</label><input id="birth-day" type="number" inputMode="numeric" placeholder="e.g. 15" min="1" max="31" value={birthParts.day} onChange={e=>autoBirth('day',e.target.value)} onKeyDown={e=>{if(e.key==='Enter')birthNext()}} /><button className="day-next" type="button" onClick={birthNext} disabled={leaving} aria-label="Continue to the next question">→</button></>}</div> : <div className="options" role="group" aria-label={q.title}>{q.options.map(([value,desc,icon])=><button key={value} disabled={leaving} className={`option ${answers[q.key]===value?'selected':''}`} aria-pressed={answers[q.key]===value} onClick={()=>select(q.key,value)}><span className="option-copy"><strong>{value}</strong></span><span className="radio"/></button>)}</div>}{error && <p className="error" role="alert">{screen===0?'Please enter a valid '+['year','month','day'][birthStage]+'.':'Please choose an answer to continue.'}</p>}{screen > 0 && <p className="selection-hint">Choose one to continue</p>}</section></main> : <Result
    heading={heading}
    sign={sign}
