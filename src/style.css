@@ -144,34 +144,76 @@ h1 em,h2 em {color:var(--cream);font-weight:400;}
   to { opacity: 1; transform: translateY(0); }
 }
 .plan {
+  --price-size: 1.75rem;
+  --accent: #604653;
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  gap: 12px;
+  padding: 20px;
   border: 1px solid var(--rule);
-  border-radius: 11px;
-  background: radial-gradient(ellipse at top left, #f9ebce, transparent 75%), #fffaf2;
+  border-radius: 12px;
+  background: #fffdf8;
   cursor: pointer;
+}
+.plan--every-step, .plan--home-and-heart { grid-column: 1 / -1; }
+.plan--every-step {
+  --price-size: clamp(2.8rem, 7vw, 3.6rem);
+  --accent: #ffdc9f;
+  padding: clamp(22px, 4vw, 30px);
+  color: #fff8ec;
+  border-color: #cba565;
+  background: radial-gradient(ellipse at top right, #614a5b, transparent 68%), #372b43;
+  box-shadow: inset 0 0 0 4px #403246, inset 0 0 0 5px #ad8d6375, 0 4px 14px #49344d20;
+}
+.plan--home-and-heart {
+  --price-size: 2.45rem;
+  --accent: #704715;
+  border-color: #cba979;
+  background: linear-gradient(115deg, #f7e3be, #fff5e3);
+}
+.plan--grace {
+  --price-size: 2rem;
+  --accent: #68465b;
+  border-color: #d9c4cb;
+  background: #f8eef0;
 }
 .plan input {
   position: absolute;
-  inset: 17px 14px auto auto;
+  inset: 17px 16px auto auto;
   margin: 0;
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
   accent-color: #80562f;
   cursor: pointer;
 }
-.plan:has(input:checked) {
-  border-color: #966836;
-  background: #fff1d2;
-  box-shadow: inset 0 0 0 1px #966836;
+.plan:has(input:checked) { outline: 2px solid #80562f; outline-offset: -2px; }
+.plan:has(input:focus-visible) { outline: 3px solid #513b63; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .plan:hover { border-color: #926d4c; }
 }
-.plan:focus-within { outline: 2px solid #80562f; outline-offset: 2px; }
-.plan-name { padding-right: 24px; font: 24px/1.1 var(--serif); }
-.plan-description { flex: 1; margin-top: 9px; font-size: 14px; line-height: 1.55; }
-.plan-price { margin-top: 14px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.plan-price small { font-size: 13px; font-weight: 400; }
+.plan-name { padding-right: 24px; font: 24px/1.12 var(--serif); text-wrap: balance; }
+.plan--every-step .plan-name { font-size: clamp(28px, 4.5vw, 36px); }
+.plan-description { font-size: 14px; line-height: 1.5; }
+.plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; color: var(--accent); }
+.plan-price strong { font: 700 var(--price-size)/1.05 var(--serif); letter-spacing: -.035em; }
+.plan-price small { font-size: 14px; font-weight: 600; white-space: nowrap; }
+@media (min-width: 561px) {
+  .plan--every-step, .plan--home-and-heart {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 22px;
+  }
+  .plan--every-step .plan-name, .plan--home-and-heart .plan-name { padding-right: 0; }
+  .plan--every-step .plan-price, .plan--home-and-heart .plan-price {
+    grid-area: 1 / 2 / 3 / 3;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: center;
+    padding-top: 16px;
+  }
+}
 
 .horoscope {
   display: grid;

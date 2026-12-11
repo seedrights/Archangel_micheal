@@ -28,7 +28,7 @@ export const protectionPlans = [
     name: 'Held in sacred light',
     description: 'Wrapped in a gentle, unshakable light that turns away heavy energy and holds me steady.',
     price: '$19.99',
-    period: 'year',
+    period: 'month',
     checkoutUrl: 'https://whop.com/checkout/plan_IYq6bDrXHKTS0',
   },
 ];

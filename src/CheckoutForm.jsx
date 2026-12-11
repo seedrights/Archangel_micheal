@@ -55,7 +55,7 @@ export default function CheckoutForm({ plan, nameRef, onBack }) {
     return (
       <a className="primary claim checkout-link" ref={checkoutLink} href={savedPlan.checkoutUrl}
         rel="noreferrer" referrerPolicy="no-referrer">
-        Open Whop checkout <span aria-hidden="true">→</span>
+        Open checkout <span aria-hidden="true">→</span>
       </a>
     );
   }
@@ -63,7 +63,7 @@ export default function CheckoutForm({ plan, nameRef, onBack }) {
   return (
     <form className="checkout-form" onSubmit={submit} aria-busy={busy}>
       <h3>Your checkout details</h3>
-      <p>{plan.name} · {plan.price} / {plan.period}</p>
+      <p>{plan.name} · <strong>{plan.price} per {plan.period}</strong></p>
       <label>
         Full name
         <input ref={nameRef} name="name" autoComplete="name" maxLength={100} required disabled={busy} />
@@ -74,7 +74,7 @@ export default function CheckoutForm({ plan, nameRef, onBack }) {
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
       <button type="submit" className="primary claim checkout-link" disabled={busy}>
-        {busy ? 'Saving your request…' : 'Continue to Whop'}
+        {busy ? 'Saving your request…' : 'Continue to checkout'}
       </button>
       <button type="button" className="checkout-back" onClick={onBack} disabled={busy}>Back to plans</button>
     </form>

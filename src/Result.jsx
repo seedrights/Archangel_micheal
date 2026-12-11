@@ -81,7 +81,7 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
                 <legend>Choose a protection plan</legend>
                 <div className="plans-grid">
                   {protectionPlans.map(plan => (
-                    <label className="plan" key={plan.code}>
+                    <label className={`plan plan--${plan.code}`} key={plan.code}>
                       <input
                         type="radio"
                         name="protection-plan"
@@ -91,8 +91,11 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
                         aria-label={`${plan.name}, ${plan.price} per ${plan.period}`}
                       />
                       <span className="plan-name">{plan.name}</span>
+                      <span className="plan-price">
+                        <strong>{plan.price}</strong>
+                        <small>{plan.period === 'year' ? 'Billed annually' : 'Billed monthly'}</small>
+                      </span>
                       <span className="plan-description">{plan.description}</span>
-                      <span className="plan-price">{plan.price} <small>/ {plan.period}</small></span>
                     </label>
                   ))}
                 </div>
