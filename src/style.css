@@ -116,6 +116,8 @@ h1 em,h2 em {color:var(--cream);font-weight:400;}
 .claim:focus-visible, .result-card summary:focus-visible { outline: 2px solid #80562f; outline-offset: 3px; }
 .checkout-link { margin-top: 16px; text-decoration: none; }
 .checkout-link span { margin-left: 0; }
+.region-message { margin: 18px 0 0; color: #604359; font-size: 15px; line-height: 1.5; }
+.region-retry { border: 0; padding: 4px; color: #604359; background: transparent; text-decoration: underline; }
 .disclosure-icon {
   flex: none;
   width: 8px;

@@ -6,11 +6,44 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
   const [showPlans, setShowPlans] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [showContact, setShowContact] = useState(false);
+  const [regionStatus, setRegionStatus] = useState('idle');
+  const [regionRetry, setRegionRetry] = useState(0);
   const contactName = useRef(null);
 
   useEffect(() => {
     if (showContact) contactName.current?.focus();
   }, [showContact]);
+
+  useEffect(() => {
+    if (!selectedPlan || !showPlans) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => {
+      setRegionStatus('error');
+      controller.abort();
+    }, 8000);
+    setRegionStatus('checking');
+
+    async function checkRegion() {
+      try {
+        const response = await fetch('https://ipwho.is/?fields=success,country_code', {
+          signal: controller.signal,
+          referrerPolicy: 'no-referrer',
+        });
+        if (!response.ok) throw new Error('Location lookup failed');
+        const location = await response.json();
+        if (location.success !== true || !/^[A-Z]{2}$/.test(location.country_code)) {
+          throw new Error('Location unavailable');
+        }
+        setRegionStatus(location.country_code === 'IN' ? 'unavailable' : 'available');
+      } catch {
+        if (!controller.signal.aborted) setRegionStatus('error');
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+    checkRegion();
+    return () => { clearTimeout(timeout); controller.abort(); };
+  }, [selectedPlan, showPlans, regionRetry]);
 
   return (
     <main className="result">
@@ -30,6 +63,7 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
           aria-expanded={showPlans}
           aria-controls="protection-plans"
           onClick={() => {
+            setRegionStatus('idle');
             setShowPlans(open => !open);
             setShowContact(false);
           }}
@@ -53,7 +87,7 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
                         name="protection-plan"
                         value={plan.code}
                         checked={selectedPlan === plan}
-                        onChange={() => setSelectedPlan(plan)}
+                        onChange={() => { setRegionStatus('checking'); setSelectedPlan(plan); }}
                         aria-label={`${plan.name}, ${plan.price} per ${plan.period}`}
                       />
                       <span className="plan-name">{plan.name}</span>
@@ -63,7 +97,10 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
                   ))}
                 </div>
               </fieldset>
-              {selectedPlan && (
+              {selectedPlan && regionStatus === 'checking' && <p className="region-message" role="status">Checking availability…</p>}
+              {selectedPlan && regionStatus === 'unavailable' && <p className="region-message" role="status">Not available for your region.</p>}
+              {selectedPlan && regionStatus === 'error' && <div className="region-message" role="alert">We couldn’t check availability. <button type="button" className="region-retry" onClick={() => setRegionRetry(value => value + 1)}>Try again</button></div>}
+              {selectedPlan && regionStatus === 'available' && (
                 <button type="button" className="primary claim checkout-link" onClick={() => setShowContact(true)}>
                   Continue to checkout <span aria-hidden="true">→</span>
                 </button>
