@@ -36,6 +36,22 @@ header { height:76px;display:flex;align-items:center;justify-content:center; }
 .brand,.back,.restart { border:0;color:inherit;background:transparent;min-height:44px; }
 .brand { display:flex;gap:10px;align-items:center;font:21px var(--serif); }
 .brand-symbol { color:var(--gold);font-size:26px; }
+.admin-star {
+  position: fixed;
+  z-index: 3;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fff0ce;
+  font-size: 16px;
+  text-decoration: none;
+  text-shadow: 0 1px 7px #382b48;
+  border-radius: 50%;
+}
+.admin-star:focus-visible { outline: 2px solid #ffe9b3; outline-offset: 2px; }
 .experience { opacity:1; transition:opacity 550ms ease,transform 550ms cubic-bezier(.2,.75,.2,1); }
 .experience.is-leaving { opacity:0;transform:translateY(-6px);transition-duration:320ms;pointer-events:none; }
 .hero,.journey {min-height:calc(100svh - 76px);text-align:center;padding:32px 24px 85px;display:grid;align-content:center;justify-items:center;}

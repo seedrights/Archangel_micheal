@@ -51,7 +51,7 @@ function App() {
    reflection={[focusText[answers.focus], challengeText[answers.challenge], relationshipText[answers.relationship]].join(' ')}
    prayer={needText[answers.need]}
  /> }
- </div></div>
+ </div><a className="admin-star" href="/admin" aria-label="Open admin sign-in" title="Admin sign-in">✦</a></div>
 }
 
 const isAdmin = /^\/admin\/?$/.test(window.location.pathname);
