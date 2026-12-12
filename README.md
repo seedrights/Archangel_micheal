@@ -14,4 +14,4 @@ Run `npm ci` and `npm run dev` to open the journey. The payment admin is at `/ad
    on conflict do nothing;
    ```
 
-The site records the checkout request as pending before opening Whop. A request can remain pending if the visitor exits checkout. In the admin portal, verify the payment in Whop, enter the actual payment date, and approve the request. Approval records the date and administrator in Supabase.
+Selecting a protection plan opens its Whop checkout in a new tab. This direct checkout flow does not create a pending request in the admin portal; verify purchases in Whop.

@@ -1,50 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { protectionPlans } from './plans.js';
-import CheckoutForm from './CheckoutForm.jsx';
 
 export default function Result({ heading, sign, reset, reflection, prayer }) {
   const [showPlans, setShowPlans] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState(null);
-  const [showContact, setShowContact] = useState(false);
-  const [regionStatus, setRegionStatus] = useState('idle');
-  const [regionRetry, setRegionRetry] = useState(0);
-  const contactName = useRef(null);
-
-  useEffect(() => {
-    if (showContact) contactName.current?.focus();
-  }, [showContact]);
-
-  useEffect(() => {
-    if (!selectedPlan || !showPlans) return;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => {
-      setRegionStatus('error');
-      controller.abort();
-    }, 8000);
-    setRegionStatus('checking');
-
-    async function checkRegion() {
-      try {
-        const response = await fetch('https://ipwho.is/?fields=success,country_code', {
-          signal: controller.signal,
-          referrerPolicy: 'no-referrer',
-        });
-        if (!response.ok) throw new Error('Location lookup failed');
-        const location = await response.json();
-        if (location.success !== true || !/^[A-Z]{2}$/.test(location.country_code)) {
-          throw new Error('Location unavailable');
-        }
-        setRegionStatus(location.country_code === 'IN' ? 'unavailable' : 'available');
-      } catch {
-        if (!controller.signal.aborted) setRegionStatus('error');
-      } finally {
-        clearTimeout(timeout);
-      }
-    }
-    checkRegion();
-    return () => { clearTimeout(timeout); controller.abort(); };
-  }, [selectedPlan, showPlans, regionRetry]);
-
   return (
     <main className="result">
       <div className="result-top">
@@ -59,57 +17,32 @@ export default function Result({ heading, sign, reset, reflection, prayer }) {
         <button
           type="button"
           className="primary claim"
-          disabled={showContact}
           aria-expanded={showPlans}
           aria-controls="protection-plans"
-          onClick={() => {
-            setRegionStatus('idle');
-            setShowPlans(open => !open);
-            setShowContact(false);
-          }}
+          onClick={() => setShowPlans(open => !open)}
         >
           Claim Protection From Archangel With Jesus
           <i className="disclosure-icon" aria-hidden="true" />
         </button>
 
         <div id="protection-plans" hidden={!showPlans}>
-          {showContact ? (
-            <CheckoutForm plan={selectedPlan} nameRef={contactName} onBack={() => setShowContact(false)} />
-          ) : (
-            <>
-              <fieldset className="plans">
-                <legend>Choose a protection plan</legend>
-                <div className="plans-grid">
-                  {protectionPlans.map(plan => (
-                    <label className={`plan plan--${plan.code}`} key={plan.code}>
-                      <input
-                        type="radio"
-                        name="protection-plan"
-                        value={plan.code}
-                        checked={selectedPlan === plan}
-                        onChange={() => { setRegionStatus('checking'); setSelectedPlan(plan); }}
-                        aria-label={`${plan.name}, ${plan.price} per ${plan.period}`}
-                      />
-                      <span className="plan-name">{plan.name}</span>
-                      <span className="plan-price">
-                        <strong>{plan.price}</strong>
-                        <small>{plan.period === 'year' ? 'Billed annually' : 'Billed monthly'}</small>
-                      </span>
-                      <span className="plan-description">{plan.description}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              {selectedPlan && regionStatus === 'checking' && <p className="region-message" role="status">Checking availability…</p>}
-              {selectedPlan && regionStatus === 'unavailable' && <p className="region-message" role="status">Not available for your region.</p>}
-              {selectedPlan && regionStatus === 'error' && <div className="region-message" role="alert">We couldn’t check availability. <button type="button" className="region-retry" onClick={() => setRegionRetry(value => value + 1)}>Try again</button></div>}
-              {selectedPlan && regionStatus === 'available' && (
-                <button type="button" className="primary claim checkout-link" onClick={() => setShowContact(true)}>
-                  Continue to checkout <span aria-hidden="true">→</span>
-                </button>
-              )}
-            </>
-          )}
+        <section className="plans" aria-labelledby="plans-heading">
+          <h3 id="plans-heading">Choose a protection plan</h3>
+          <div className="plans-grid">
+            {protectionPlans.map(plan => (
+              <a className={`plan plan--${plan.code}`} key={plan.code}
+                href={plan.checkoutUrl} target="_blank" rel="noopener noreferrer"
+                aria-label={`${plan.name}, ${plan.price} per ${plan.period}. Opens checkout in a new tab`}>
+                <span className="plan-name">{plan.name}</span>
+                <span className="plan-price">
+                  <strong>{plan.price}</strong>
+                  <small>{plan.period === 'year' ? 'Billed annually' : 'Billed monthly'}</small>
+                </span>
+                <span className="plan-description">{plan.description}</span>
+              </a>
+            ))}
+          </div>
+        </section>
         </div>
       </section>
 
